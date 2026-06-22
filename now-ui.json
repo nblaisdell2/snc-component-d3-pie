@@ -1,0 +1,462 @@
+{
+  "components": {
+    "x-1295779-pie-chart-uic": {
+      "innerComponents": [],
+      "uiBuilder": {
+        "associatedTypes": [
+          "global.core",
+          "global.landing-page"
+        ],
+        "label": "D3 Pie Chart",
+        "tileIcon": "./tile-icon/generic-tile-icon.svg",
+        "description": "A configurable pie, donut, or sunburst chart rendered with D3.js. Pie/donut take a flat slice array; sunburst takes a flat array (single ring) or a hierarchy (multi-ring). Restyle it entirely from the property panel and hook into click/hover events.",
+        "category": "primitives"
+      },
+      "properties": [
+        {
+          "name": "data",
+          "label": "Data · Chart data",
+          "description": "EITHER a flat slice array [ { label, value, color? } ] (pie/donut, or single-ring sunburst) OR a hierarchy object { name, children: [ { name, value } | { name, children: [...] } ] } (multi-ring sunburst; leaf nodes carry value, internal nodes sum their children). Auto-detected: an Array is flat; an object with 'children' is a hierarchy. For pie/donut from a hierarchy, the top-level children become the slices. Bind to a data resource or leave empty to show built-in sample data.",
+          "fieldType": "json"
+        },
+        {
+          "name": "chartType",
+          "label": "Data · Chart type",
+          "description": "Pie (full arcs), Donut (pie with a hole — set Inner radius), or Sunburst (multi-ring hierarchy). Pie/donut share the arc logic; sunburst draws nested rings from a hierarchy (or a single ring from a flat array).",
+          "fieldType": "choice",
+          "defaultValue": "pie",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "Pie", "value": "pie" },
+              { "label": "Donut", "value": "donut" },
+              { "label": "Sunburst", "value": "sunburst" }
+            ]
+          }
+        },
+        {
+          "name": "chartTitle",
+          "label": "Header & border · Title",
+          "description": "Title rendered above the chart. Leave blank to hide.",
+          "fieldType": "string",
+          "defaultValue": "Tickets by Status"
+        },
+        {
+          "name": "titleFontSize",
+          "label": "Header & border · Title font size",
+          "description": "Font size of the chart title, in pixels.",
+          "fieldType": "number",
+          "defaultValue": 18
+        },
+        {
+          "name": "titleColor",
+          "label": "Header & border · Title color",
+          "description": "Text color of the chart title.",
+          "fieldType": "string",
+          "defaultValue": "#374151"
+        },
+        {
+          "name": "componentWidth",
+          "label": "Header & border · Width",
+          "description": "Outer width of the whole widget. CSS length, e.g. \"50%\", \"640px\". A bare number is treated as pixels.",
+          "fieldType": "string",
+          "defaultValue": "50%"
+        },
+        {
+          "name": "componentPadding",
+          "label": "Header & border · Padding",
+          "description": "Padding around the whole widget. CSS length, e.g. \"12px\", \"1rem\". A bare number is treated as pixels.",
+          "fieldType": "string",
+          "defaultValue": "12px"
+        },
+        {
+          "name": "backgroundColor",
+          "label": "Header & border · Background color",
+          "description": "Chart background. CSS color or \"transparent\".",
+          "fieldType": "string",
+          "defaultValue": "transparent"
+        },
+        {
+          "name": "borderColor",
+          "label": "Header & border · Border color",
+          "description": "Border color of the widget. Leave blank for no border.",
+          "fieldType": "string",
+          "defaultValue": ""
+        },
+        {
+          "name": "borderWidth",
+          "label": "Header & border · Border width",
+          "description": "Border thickness in pixels. 0 = no border.",
+          "fieldType": "number",
+          "defaultValue": 0
+        },
+        {
+          "name": "borderRadius",
+          "label": "Header & border · Border radius",
+          "description": "Rounded corners of the widget, in pixels.",
+          "fieldType": "number",
+          "defaultValue": 0
+        },
+        {
+          "name": "chartHeight",
+          "label": "Display · Chart height (px)",
+          "description": "Height of the chart in pixels.",
+          "fieldType": "number",
+          "defaultValue": 360
+        },
+        {
+          "name": "animate",
+          "label": "Display · Animate",
+          "description": "Animate the slices sweeping in on first render and on data change.",
+          "fieldType": "boolean",
+          "defaultValue": true
+        },
+        {
+          "name": "animationDuration",
+          "label": "Display · Animation duration (ms)",
+          "description": "Duration of the sweep-in animation in milliseconds.",
+          "fieldType": "number",
+          "defaultValue": 800
+        },
+        {
+          "name": "animationEasing",
+          "label": "Display · Animation easing",
+          "description": "Easing curve for the sweep-in animation.",
+          "fieldType": "choice",
+          "defaultValue": "cubicOut",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "Linear", "value": "linear" },
+              { "label": "Cubic out", "value": "cubicOut" },
+              { "label": "Cubic in-out", "value": "cubicInOut" },
+              { "label": "Quad out", "value": "quadOut" },
+              { "label": "Exp out", "value": "expOut" },
+              { "label": "Back out", "value": "backOut" },
+              { "label": "Bounce out", "value": "bounceOut" },
+              { "label": "Elastic out", "value": "elasticOut" }
+            ]
+          }
+        },
+        {
+          "name": "fontFamily",
+          "label": "Display · Base font family",
+          "description": "CSS font-family for chart text that doesn't have its own family set. Blank = inherit from the page.",
+          "fieldType": "string",
+          "defaultValue": ""
+        },
+        {
+          "name": "dropShadow",
+          "label": "Display · Drop shadow",
+          "description": "Apply a soft drop shadow to the slices.",
+          "fieldType": "boolean",
+          "defaultValue": false
+        },
+        {
+          "name": "shadowColor",
+          "label": "Display · Shadow color (when drop shadow on)",
+          "description": "Color of the slice drop shadow (supports rgba).",
+          "fieldType": "string",
+          "defaultValue": "rgba(0,0,0,0.25)"
+        },
+        {
+          "name": "shadowBlur",
+          "label": "Display · Shadow blur (when drop shadow on)",
+          "description": "Blur radius of the drop shadow, in pixels.",
+          "fieldType": "number",
+          "defaultValue": 4
+        },
+        {
+          "name": "hoverHighlight",
+          "label": "Display · Hover highlight",
+          "description": "Emphasize a slice on mouse-over (pie/donut: pop the slice out; sunburst: brighten the arc).",
+          "fieldType": "boolean",
+          "defaultValue": true
+        },
+        {
+          "name": "hoverDimOthers",
+          "label": "Display · Dim others on hover",
+          "description": "Fade the other slices when hovering one, so the hovered slice stands out.",
+          "fieldType": "boolean",
+          "defaultValue": false
+        },
+        {
+          "name": "innerRadius",
+          "label": "Slices · Inner radius (donut hole)",
+          "description": "Fraction of the radius removed from the center to form a donut hole, 0–0.9. 0 = a full pie; e.g. 0.5 = a donut. Also applies as the inner hole of a sunburst.",
+          "fieldType": "number",
+          "defaultValue": 0
+        },
+        {
+          "name": "padAngle",
+          "label": "Slices · Pad angle (gap)",
+          "description": "Angular gap between slices, in radians (small numbers, e.g. 0.005–0.03). 0 = touching slices.",
+          "fieldType": "number",
+          "defaultValue": 0.005
+        },
+        {
+          "name": "cornerRadius",
+          "label": "Slices · Corner radius",
+          "description": "Round the corners of each slice/arc, in pixels. 0 = sharp corners.",
+          "fieldType": "number",
+          "defaultValue": 0
+        },
+        {
+          "name": "startAngle",
+          "label": "Slices · Start angle (degrees)",
+          "description": "Angle of the first slice's leading edge, in degrees (0 = 12 o'clock, clockwise). Combine with End angle for a half-donut/gauge look.",
+          "fieldType": "number",
+          "defaultValue": 0
+        },
+        {
+          "name": "endAngle",
+          "label": "Slices · End angle (degrees)",
+          "description": "Angle where the last slice ends, in degrees. 360 = a full circle; e.g. Start 0 / End 180 draws a half-donut gauge.",
+          "fieldType": "number",
+          "defaultValue": 360
+        },
+        {
+          "name": "sortSlices",
+          "label": "Slices · Sort",
+          "description": "Order the slices: None (data order), Value descending, Value ascending, or by Label.",
+          "fieldType": "choice",
+          "defaultValue": "none",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "None (data order)", "value": "none" },
+              { "label": "Value (high to low)", "value": "value-desc" },
+              { "label": "Value (low to high)", "value": "value-asc" },
+              { "label": "Label", "value": "label" }
+            ]
+          }
+        },
+        {
+          "name": "slicePadding",
+          "label": "Slices · Outer padding (px)",
+          "description": "Shrink each slice's outer radius by this many pixels to separate slices with a visible gap (pie/donut). 0 = none.",
+          "fieldType": "number",
+          "defaultValue": 0
+        },
+        {
+          "name": "minSlicePercent",
+          "label": "Slices · Group small slices below (%)",
+          "description": "Combine all slices smaller than this percent of the total into a single \"Other\" slice (pie/donut). 0 = off.",
+          "fieldType": "number",
+          "defaultValue": 0
+        },
+        {
+          "name": "sunburstDepth",
+          "label": "Slices · Sunburst rings (max depth)",
+          "description": "Sunburst only: maximum number of rings to draw outward from the center. 0 = all rings in the hierarchy.",
+          "fieldType": "number",
+          "defaultValue": 0
+        },
+        {
+          "name": "useSeriesColors",
+          "label": "Colors · Use per-slice colors",
+          "description": "Use each slice's own 'color' field when present. Falls back to the palette/scheme otherwise.",
+          "fieldType": "boolean",
+          "defaultValue": true
+        },
+        {
+          "name": "colorScheme",
+          "label": "Colors · Color scheme",
+          "description": "Pick a built-in D3 categorical scheme to color the slices, or Custom to use the Color palette below. Per-slice colors in the data still win when 'Use per-slice colors' is on.",
+          "fieldType": "choice",
+          "defaultValue": "custom",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "Custom (use palette)", "value": "custom" },
+              { "label": "Category10", "value": "category10" },
+              { "label": "Tableau10", "value": "tableau10" },
+              { "label": "Set2", "value": "set2" },
+              { "label": "Set3", "value": "set3" },
+              { "label": "Paired", "value": "paired" },
+              { "label": "Dark2", "value": "dark2" },
+              { "label": "Pastel1", "value": "pastel1" },
+              { "label": "Accent", "value": "accent" }
+            ]
+          }
+        },
+        {
+          "name": "colorPalette",
+          "label": "Colors · Color palette",
+          "description": "JSON array of CSS colors used per slice when 'Use per-slice colors' is off and Color scheme is Custom, e.g. [\"#2E93fA\",\"#66DA26\"].",
+          "fieldType": "json"
+        },
+        {
+          "name": "labelMode",
+          "label": "Labels · Mode",
+          "description": "What to draw on/around each slice: None, Inside (value inside the slice), Outside (label outside), Leader-line (label outside with a connector), or Percent (percent inside the slice).",
+          "fieldType": "choice",
+          "defaultValue": "percent",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "None", "value": "none" },
+              { "label": "Inside (value)", "value": "inside" },
+              { "label": "Outside (label)", "value": "outside" },
+              { "label": "Leader line", "value": "leader-line" },
+              { "label": "Percent", "value": "percent" }
+            ]
+          }
+        },
+        {
+          "name": "labelFormat",
+          "label": "Labels · Value format",
+          "description": "D3 number format specifier for value labels (e.g. \".0f\", \",.0f\", \"$,.0f\", \".1f\"). Blank = default. Percent labels are always shown as a percentage.",
+          "fieldType": "string",
+          "defaultValue": ""
+        },
+        {
+          "name": "labelFontSize",
+          "label": "Labels · Font size",
+          "description": "Font size (px) for the slice labels.",
+          "fieldType": "number",
+          "defaultValue": 12
+        },
+        {
+          "name": "labelColor",
+          "label": "Labels · Color",
+          "description": "Text color for the slice labels (and leader lines).",
+          "fieldType": "string",
+          "defaultValue": "#374151"
+        },
+        {
+          "name": "centerLabel",
+          "label": "Labels · Center label (donut)",
+          "description": "Text shown in the center of a donut/sunburst hole. Use the {total} token to insert the formatted sum of all values; use \\n for line breaks. Requires Inner radius > 0. Blank = none.",
+          "fieldType": "string",
+          "defaultValue": ""
+        },
+        {
+          "name": "centerLabelFontSize",
+          "label": "Labels · Center label font size",
+          "description": "Font size (px) for the donut center label.",
+          "fieldType": "number",
+          "defaultValue": 22
+        },
+        {
+          "name": "centerLabelColor",
+          "label": "Labels · Center label color",
+          "description": "Text color for the donut center label.",
+          "fieldType": "string",
+          "defaultValue": "#374151"
+        },
+        {
+          "name": "showLegend",
+          "label": "Legend · Show legend",
+          "description": "Show a legend of slice labels with color swatches (driven by the top-level slices).",
+          "fieldType": "boolean",
+          "defaultValue": true
+        },
+        {
+          "name": "legendPosition",
+          "label": "Legend · Position",
+          "description": "Where to place the legend.",
+          "fieldType": "choice",
+          "defaultValue": "right",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "Top", "value": "top" },
+              { "label": "Right", "value": "right" },
+              { "label": "Bottom", "value": "bottom" }
+            ]
+          }
+        },
+        {
+          "name": "legendFontSize",
+          "label": "Legend · Font size",
+          "description": "Font size (px) for the legend text.",
+          "fieldType": "number",
+          "defaultValue": 12
+        },
+        {
+          "name": "legendInteractive",
+          "label": "Legend · Clickable to toggle slices",
+          "description": "Let viewers click a legend item to hide/show that slice; the pie/donut rescales to the remaining slices. (Not applied to sunburst.) Hidden items stay in the legend (dimmed) so they can be toggled back.",
+          "fieldType": "boolean",
+          "defaultValue": false
+        },
+        {
+          "name": "showTooltip",
+          "label": "Tooltip · Show tooltip",
+          "description": "Show a hover tooltip.",
+          "fieldType": "boolean",
+          "defaultValue": true
+        },
+        {
+          "name": "tooltipTemplate",
+          "label": "Tooltip · Template",
+          "description": "Tooltip content (light HTML allowed). Tokens: {label}, {value}, {formattedValue}, {percent} (of total), {swatch} (a colored dot matching the slice), {color}. Interpolated values are HTML-escaped.",
+          "fieldType": "string",
+          "defaultValue": "<strong>{label}</strong><br/>{swatch}{formattedValue} ({percent})"
+        },
+        {
+          "name": "tooltipFollowCursor",
+          "label": "Tooltip · Follow cursor",
+          "description": "Tooltip follows the pointer. Either way it's clamped within the chart bounds.",
+          "fieldType": "boolean",
+          "defaultValue": true
+        },
+        {
+          "name": "tooltipBackground",
+          "label": "Tooltip · Background color",
+          "description": "Tooltip background (CSS color, supports rgba).",
+          "fieldType": "string",
+          "defaultValue": "rgba(17,24,39,0.92)"
+        },
+        {
+          "name": "tooltipTextColor",
+          "label": "Tooltip · Text color",
+          "description": "Tooltip text color.",
+          "fieldType": "string",
+          "defaultValue": "#ffffff"
+        },
+        {
+          "name": "tooltipFontSize",
+          "label": "Tooltip · Font size",
+          "description": "Tooltip font size, in pixels.",
+          "fieldType": "number",
+          "defaultValue": 12
+        }
+      ],
+      "actions": [
+        {
+          "name": "CHART_CLICKED",
+          "label": "Chart clicked",
+          "description": "Fired when the user clicks the chart background (not a specific slice).",
+          "payload": [
+            { "name": "sliceCount", "label": "Number of slices", "description": "How many slices/arcs are currently rendered." }
+          ]
+        },
+        {
+          "name": "SLICE_CLICKED",
+          "label": "Slice clicked",
+          "description": "Fired when the user clicks an individual slice/arc. Use to drill into details for that slice.",
+          "payload": [
+            { "name": "label", "label": "Label", "description": "Label/name of the clicked slice." },
+            { "name": "value", "label": "Value", "description": "Numeric value of the slice." },
+            { "name": "percent", "label": "Percent", "description": "Slice value as a percent of the total." },
+            { "name": "depth", "label": "Depth", "description": "Ring depth (1 = outermost slice for pie/donut; deeper for sunburst rings)." },
+            { "name": "color", "label": "Color", "description": "Fill color of the clicked slice." }
+          ]
+        },
+        {
+          "name": "SLICE_HOVERED",
+          "label": "Slice hovered",
+          "description": "Fired when the user hovers a slice/arc. Useful for syncing external tooltips or details panels.",
+          "payload": [
+            { "name": "label", "label": "Label", "description": "Label/name of the hovered slice." },
+            { "name": "value", "label": "Value", "description": "Numeric value of the slice." },
+            { "name": "percent", "label": "Percent", "description": "Slice value as a percent of the total." }
+          ]
+        }
+      ]
+    }
+  },
+  "scopeName": "x_1295779_pie_0"
+}

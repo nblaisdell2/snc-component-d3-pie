@@ -1,0 +1,73 @@
+[
+  {
+    "name": "table",
+    "label": "Table",
+    "description": "Table to query, e.g. 'incident'.",
+    "fieldType": "string",
+    "mandatory": true,
+    "defaultValue": "incident"
+  },
+  {
+    "name": "filter",
+    "label": "Filter (encoded query)",
+    "description": "Optional encoded query to scope the rows, e.g. 'active=true^priority<=2'.",
+    "fieldType": "string",
+    "defaultValue": ""
+  },
+  {
+    "name": "categoryField",
+    "label": "Category field (slices)",
+    "description": "Field to group by — each distinct value becomes one slice, e.g. 'state' or 'priority'.",
+    "fieldType": "string",
+    "mandatory": true,
+    "defaultValue": "state"
+  },
+  {
+    "name": "metric",
+    "label": "Metric",
+    "description": "Aggregation: count | sum | avg | min | max. Default 'count'.",
+    "fieldType": "string",
+    "defaultValue": "count"
+  },
+  {
+    "name": "valueField",
+    "label": "Value field",
+    "description": "Numeric field to aggregate (required when metric is not 'count'), e.g. 'business_duration'.",
+    "fieldType": "string",
+    "defaultValue": ""
+  },
+  {
+    "name": "useDisplayValue",
+    "label": "Use display values for labels",
+    "description": "Label slices by display value (readable) instead of raw value.",
+    "fieldType": "boolean",
+    "defaultValue": true
+  },
+  {
+    "name": "colors",
+    "label": "Colors (JSON)",
+    "description": "Optional per-slice colors: a JSON array [\"#2E93fA\",\"#66DA26\"] applied by order, or a map {\"Closed\":\"#66DA26\"} keyed by slice label.",
+    "fieldType": "string",
+    "defaultValue": ""
+  },
+  {
+    "name": "maxCategories",
+    "label": "Max slices (top-N)",
+    "description": "Optional limit: keep only the top-N slices by value. Blank = all.",
+    "fieldType": "number"
+  },
+  {
+    "name": "sort",
+    "label": "Slice sort",
+    "description": "Order slices: none (query order), label-asc, label-desc, value-asc, value-desc.",
+    "fieldType": "string",
+    "defaultValue": "value-desc"
+  },
+  {
+    "name": "minSlicePercent",
+    "label": "Group small slices below (%)",
+    "description": "Combine slices smaller than this percent of the total into a single 'Other' slice. 0 = off.",
+    "fieldType": "number",
+    "defaultValue": 0
+  }
+]

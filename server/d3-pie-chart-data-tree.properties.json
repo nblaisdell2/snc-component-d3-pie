@@ -1,0 +1,75 @@
+[
+  {
+    "name": "table",
+    "label": "Table",
+    "description": "Table to query, e.g. 'incident'.",
+    "fieldType": "string",
+    "mandatory": true,
+    "defaultValue": "incident"
+  },
+  {
+    "name": "filter",
+    "label": "Filter (encoded query)",
+    "description": "Optional encoded query to scope the rows, e.g. 'active=true'.",
+    "fieldType": "string",
+    "defaultValue": ""
+  },
+  {
+    "name": "groupField",
+    "label": "Group field (ring 1 — inner)",
+    "description": "Field that forms the INNER ring (top-level branches), e.g. 'category'.",
+    "fieldType": "string",
+    "mandatory": true,
+    "defaultValue": "category"
+  },
+  {
+    "name": "categoryField",
+    "label": "Category field (ring 2 — outer)",
+    "description": "Field that forms the OUTER ring within each group, e.g. 'subcategory'.",
+    "fieldType": "string",
+    "mandatory": true,
+    "defaultValue": "subcategory"
+  },
+  {
+    "name": "metric",
+    "label": "Metric",
+    "description": "Aggregation for the leaves: count | sum | avg | min | max. Default 'count'.",
+    "fieldType": "string",
+    "defaultValue": "count"
+  },
+  {
+    "name": "valueField",
+    "label": "Value field",
+    "description": "Numeric field to aggregate (required when metric is not 'count').",
+    "fieldType": "string",
+    "defaultValue": ""
+  },
+  {
+    "name": "useDisplayValue",
+    "label": "Use display values for labels",
+    "description": "Label rings by display value (readable) instead of raw value.",
+    "fieldType": "boolean",
+    "defaultValue": true
+  },
+  {
+    "name": "rootName",
+    "label": "Root name",
+    "description": "Name of the (hidden) root node / center of the sunburst.",
+    "fieldType": "string",
+    "defaultValue": "All"
+  },
+  {
+    "name": "colors",
+    "label": "Colors (JSON)",
+    "description": "Optional per-group colors for the inner ring: array [\"#2E93fA\",\"#66DA26\"] by order, or map {\"Hardware\":\"#2E93fA\"} keyed by group name. Deeper rings derive a lighter shade automatically.",
+    "fieldType": "string",
+    "defaultValue": ""
+  },
+  {
+    "name": "sort",
+    "label": "Sort",
+    "description": "Order slices: none (query order), label-asc, label-desc, value-asc, value-desc.",
+    "fieldType": "string",
+    "defaultValue": "none"
+  }
+]
