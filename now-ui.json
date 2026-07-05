@@ -1,12 +1,9 @@
 {
   "components": {
-    "x-1295779-pie-chart-uic": {
+    "x-2114311-pie-chart-uic": {
       "innerComponents": [],
       "uiBuilder": {
-        "associatedTypes": [
-          "global.core",
-          "global.landing-page"
-        ],
+        "associatedTypes": ["global.core", "global.landing-page"],
         "label": "D3 Pie Chart",
         "tileIcon": "./tile-icon/generic-tile-icon.svg",
         "description": "A configurable pie, donut, or sunburst chart rendered with D3.js. Pie/donut take a flat slice array; sunburst takes a flat array (single ring) or a hierarchy (multi-ring). Restyle it entirely from the property panel and hook into click/hover events.",
@@ -139,6 +136,13 @@
           }
         },
         {
+          "name": "animationStagger",
+          "label": "Animation · Animation stagger (ms)",
+          "description": "Delay between categories for a cascade grow-in (0 = all bars animate together).",
+          "fieldType": "number",
+          "defaultValue": 0
+        },
+        {
           "name": "fontFamily",
           "label": "Display · Base font family",
           "description": "CSS font-family for chart text that doesn't have its own family set. Blank = inherit from the page.",
@@ -174,6 +178,13 @@
           "defaultValue": true
         },
         {
+          "name": "hoverColor",
+          "label": "Display · Hover color (when hover highlight on)",
+          "description": "Color a column turns on hover. Blank = automatically brighten the column's own color.",
+          "fieldType": "string",
+          "defaultValue": ""
+        },
+        {
           "name": "hoverDimOthers",
           "label": "Display · Dim others on hover",
           "description": "Fade the other slices when hovering one, so the hovered slice stands out.",
@@ -203,14 +214,14 @@
         },
         {
           "name": "startAngle",
-          "label": "Slices · Start angle (degrees)",
+          "label": "Arc & angles · Start angle (degrees)",
           "description": "Angle of the first slice's leading edge, in degrees (0 = 12 o'clock, clockwise). Combine with End angle for a half-donut/gauge look.",
           "fieldType": "number",
           "defaultValue": 0
         },
         {
           "name": "endAngle",
-          "label": "Slices · End angle (degrees)",
+          "label": "Arc & angles · End angle (degrees)",
           "description": "Angle where the last slice ends, in degrees. 360 = a full circle; e.g. Start 0 / End 180 draws a half-donut gauge.",
           "fieldType": "number",
           "defaultValue": 360
@@ -430,7 +441,11 @@
           "label": "Chart clicked",
           "description": "Fired when the user clicks the chart background (not a specific slice).",
           "payload": [
-            { "name": "sliceCount", "label": "Number of slices", "description": "How many slices/arcs are currently rendered." }
+            {
+              "name": "sliceCount",
+              "label": "Number of slices",
+              "description": "How many slices/arcs are currently rendered."
+            }
           ]
         },
         {
@@ -438,11 +453,31 @@
           "label": "Slice clicked",
           "description": "Fired when the user clicks an individual slice/arc. Use to drill into details for that slice.",
           "payload": [
-            { "name": "label", "label": "Label", "description": "Label/name of the clicked slice." },
-            { "name": "value", "label": "Value", "description": "Numeric value of the slice." },
-            { "name": "percent", "label": "Percent", "description": "Slice value as a percent of the total." },
-            { "name": "depth", "label": "Depth", "description": "Ring depth (1 = outermost slice for pie/donut; deeper for sunburst rings)." },
-            { "name": "color", "label": "Color", "description": "Fill color of the clicked slice." }
+            {
+              "name": "label",
+              "label": "Label",
+              "description": "Label/name of the clicked slice."
+            },
+            {
+              "name": "value",
+              "label": "Value",
+              "description": "Numeric value of the slice."
+            },
+            {
+              "name": "percent",
+              "label": "Percent",
+              "description": "Slice value as a percent of the total."
+            },
+            {
+              "name": "depth",
+              "label": "Depth",
+              "description": "Ring depth (1 = outermost slice for pie/donut; deeper for sunburst rings)."
+            },
+            {
+              "name": "color",
+              "label": "Color",
+              "description": "Fill color of the clicked slice."
+            }
           ]
         },
         {
@@ -450,13 +485,25 @@
           "label": "Slice hovered",
           "description": "Fired when the user hovers a slice/arc. Useful for syncing external tooltips or details panels.",
           "payload": [
-            { "name": "label", "label": "Label", "description": "Label/name of the hovered slice." },
-            { "name": "value", "label": "Value", "description": "Numeric value of the slice." },
-            { "name": "percent", "label": "Percent", "description": "Slice value as a percent of the total." }
+            {
+              "name": "label",
+              "label": "Label",
+              "description": "Label/name of the hovered slice."
+            },
+            {
+              "name": "value",
+              "label": "Value",
+              "description": "Numeric value of the slice."
+            },
+            {
+              "name": "percent",
+              "label": "Percent",
+              "description": "Slice value as a percent of the total."
+            }
           ]
         }
       ]
     }
   },
-  "scopeName": "x_1295779_pie_0"
+  "scopeName": "x_2114311_pie_0"
 }

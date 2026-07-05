@@ -1,1 +1,1 @@
-import './x-1295779-pie-chart-uic';
+import "./x-2114311-pie-chart-uic";

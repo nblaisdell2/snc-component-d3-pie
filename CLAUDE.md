@@ -10,14 +10,14 @@ A ServiceNow **Next Experience / UI Builder** custom component that renders a co
 components and mirrors their architecture and conventions, but uses a DIFFERENT data
 contract (slices/hierarchy, not `series`).
 
-- Component tag: `x-1295779-pie-chart-uic`  ·  Scope: `x_1295779_pie_0`  ·  CSS prefix `pc`
-- Vendor prefix `x_1295779` is shared with the line/column charts (same publisher).
+- Component tag: `x-2114311-pie-chart-uic` · Scope: `x_2114311_pie_0` · CSS prefix `pc`
+- Vendor prefix `x_2114311` is shared with the line/column charts (same publisher).
 
 ## Architecture (important conventions)
 
 - **Seismic + D3 split.** The snabbdom `view` renders only a single stable `<div class="pc-root">`.
   D3 owns the SVG imperatively. `drawChart(container, props, dispatch)` in
-  `src/x-1295779-pie-chart-uic/chart.js` fully re-renders on every property change. Never mix
+  `src/x-2114311-pie-chart-uic/chart.js` fully re-renders on every property change. Never mix
   snabbdom virtual DOM with D3 mutation on the same nodes.
 - **Lifecycle** (`index.js`): redraw on `COMPONENT_RENDERED` and `COMPONENT_PROPERTY_CHANGED`;
   a `ResizeObserver` (wired in `COMPONENT_DOM_READY`) redraws on width changes only, and skips
@@ -35,14 +35,14 @@ contract (slices/hierarchy, not `series`).
 
 ## Files
 
-- `src/x-1295779-pie-chart-uic/index.js` — `createCustomElement`: property defaults + lifecycle.
+- `src/x-2114311-pie-chart-uic/index.js` — `createCustomElement`: property defaults + lifecycle.
   Also picks the sample fallback (flat for pie/donut, hierarchy for sunburst) and applies the
   outer-widget styling props (width/padding/border) to the host element.
-- `src/x-1295779-pie-chart-uic/chart.js` — the D3 renderer (the bulk of the logic): a single
+- `src/x-2114311-pie-chart-uic/chart.js` — the D3 renderer (the bulk of the logic): a single
   `drawChart` that branches into `drawPieDonut()` and `drawSunburst()`, with shared
   legend/tooltip/empty-state/animation helpers.
-- `src/x-1295779-pie-chart-uic/sampleData.js` — `SAMPLE_SLICES` (flat) + `SAMPLE_HIERARCHY` (tree).
-- `src/x-1295779-pie-chart-uic/styles.scss` — host/container/tooltip styles (`pc-` prefix).
+- `src/x-2114311-pie-chart-uic/sampleData.js` — `SAMPLE_SLICES` (flat) + `SAMPLE_HIERARCHY` (tree).
+- `src/x-2114311-pie-chart-uic/styles.scss` — host/container/tooltip styles (`pc-` prefix).
 - `now-ui.json` — UI Builder manifest: every property (section-prefixed labels) + the
   `CHART_CLICKED` / `SLICE_CLICKED` / `SLICE_HOVERED` actions. **Keep in sync with the
   `properties` block in `index.js` and the prop reads in `chart.js`.**
@@ -73,6 +73,7 @@ snc ui-component develop --open          # local hot-reload harness (example/ele
 snc ui-component generate-update-set --offline
 snc ui-component deploy                   # push to the connected instance
 ```
+
 Requires the `snc` CLI (`npm i -g @servicenow/cli`) + a configured profile
 (`snc configure profile set`). The CLI needs a real instance connection.
 
@@ -81,7 +82,7 @@ Requires the `snc` CLI (`npm i -g @servicenow/cli`) + a configured profile
 `chart.js` imports only d3 submodules, so it bundles and runs headless:
 
 ```bash
-node scripts/verify_chart.mjs --chart src/x-1295779-pie-chart-uic/chart.js
+node scripts/verify_chart.mjs --chart src/x-2114311-pie-chart-uic/chart.js
 ```
 
 It esbuild-bundles `chart.js` with real d3, boots jsdom, and runs `drawChart` across 51

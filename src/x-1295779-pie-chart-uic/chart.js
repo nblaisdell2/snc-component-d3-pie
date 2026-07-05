@@ -120,10 +120,12 @@ export function drawChart(container, props, dispatch) {
 	const shadowBlur = Math.max(0, num(props.shadowBlur, 4));
 	const animationDuration = Math.max(0, num(props.animationDuration, 800));
 	const animate = props.animate !== false && animationDuration > 0;
+	const animationStagger = Math.max(0, num(props.animationStagger, 0)); // ms delay per slice
 	const easeFn = EASINGS[props.animationEasing] || easeCubicOut;
 
 	const dropShadow = props.dropShadow === true;
 	const hoverHighlight = props.hoverHighlight !== false;
+	const hoverColor = props.hoverColor || '';
 	const hoverDimOthers = props.hoverDimOthers === true;
 
 	const showLegend = props.showLegend !== false;
@@ -285,18 +287,26 @@ export function drawChart(container, props, dispatch) {
 	if (chartTitle) margin.top += titleFontSize + 14;
 
 	// legend metrics
-	const legendNames = flatSlices.map((s) => s.label);
 	const legendRowH = legendFontSize + 10;
 	const legendItemW = (name) => 16 + String(name).length * (legendFontSize * 0.62) + 18;
 	const showThisLegend = showLegend && flatSlices.length > 0;
+	// labels exactly as drawLegend will render them (after small-slice grouping),
+	// so the reserved space and the item placement can't disagree.
+	const legendLabels = showThisLegend
+		? groupSmallSlices(flatSlices, chartType === 'sunburst' ? 0 : minSlicePercent).map((s) => s.label)
+		: [];
 	let legendW = 0;
 	let legendH = 0;
+	// Wrapping layout: multiple COLUMNS for a right legend, multiple ROWS for a
+	// top/bottom legend. Computed once here and reused by drawLegend().
+	let legendLayout = null;
 	if (showThisLegend) {
+		legendLayout = computeLegendLayout(legendLabels);
 		if (legendPosition === 'right') {
-			legendW = Math.min(220, Math.max(...legendNames.map(legendItemW)) + 8);
+			legendW = legendLayout.legendW;
 			margin.right += legendW;
 		} else {
-			legendH = legendRowH + 10;
+			legendH = legendLayout.legendH;
 			if (legendPosition === 'top') margin.top += legendH;
 			else margin.bottom += legendH;
 		}
@@ -410,6 +420,7 @@ export function drawChart(container, props, dispatch) {
 				const col = d.data.color;
 				if (hoverHighlight) {
 					select(this).attr('d', arcHover(d));
+					if (hoverColor) select(this).attr('fill', hoverColor);
 				}
 				if (hoverDimOthers) arcSel.style('opacity', (q) => (q === d ? 1 : 0.35));
 				if (tooltipEl) {
@@ -423,7 +434,10 @@ export function drawChart(container, props, dispatch) {
 			})
 			.on('mousemove', function (event) { if (tooltipEl && tooltipFollowCursor) placeTooltip(event.clientX, event.clientY); })
 			.on('mouseleave', function (event, d) {
-				if (hoverHighlight) select(this).attr('d', arcGen(d));
+				if (hoverHighlight) {
+					select(this).attr('d', arcGen(d));
+					if (hoverColor) select(this).attr('fill', d.data.color);
+				}
 				if (hoverDimOthers) arcSel.style('opacity', 1);
 				hideTooltip();
 			})
@@ -442,15 +456,17 @@ export function drawChart(container, props, dispatch) {
 		if (animate && typeof requestAnimationFrame === 'function') {
 			const now = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : new Date().getTime());
 			const t0 = now();
-			arcSel.each(function (d) { this.__a = { s: d.startAngle, e: d.endAngle }; });
+			arcSel.each(function (d, i) { this.__a = { s: d.startAngle, e: d.endAngle, delay: animationStagger * i }; });
+			const maxDelay = animationStagger * Math.max(0, arcs.length - 1);
 			const tick = () => {
-				const k = easeFn(clamp((now() - t0) / animationDuration, 0, 1));
+				const elapsed = now() - t0;
 				arcSel.attr('d', function (d) {
 					const a = this.__a;
+					const k = easeFn(clamp((elapsed - a.delay) / animationDuration, 0, 1));
 					const interp = Object.assign({}, d, { startAngle: a.s, endAngle: a.s + (a.e - a.s) * k });
 					return arcGen(interp);
 				});
-				if (k < 1) requestAnimationFrame(tick);
+				if (elapsed < animationDuration + maxDelay) requestAnimationFrame(tick);
 				else arcSel.attr('d', (d) => arcGen(d));
 			};
 			requestAnimationFrame(tick);
@@ -602,6 +618,7 @@ export function drawChart(container, props, dispatch) {
 		arcSel
 			.on('mouseenter', function (event, d) {
 				if (hoverHighlight) select(this).attr('fill', () => {
+					if (hoverColor) return hoverColor;
 					const c = color(nodeColor(d));
 					return c ? c.brighter(0.4).toString() : nodeColor(d);
 				});
@@ -656,15 +673,17 @@ export function drawChart(container, props, dispatch) {
 		if (animate && typeof requestAnimationFrame === 'function') {
 			const now = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : new Date().getTime());
 			const t0 = now();
-			arcSel.each(function (d) { this.__a = { x0: d.x0, x1: d.x1 }; });
+			arcSel.each(function (d, i) { this.__a = { x0: d.x0, x1: d.x1, delay: animationStagger * i }; });
+			const maxDelay = animationStagger * Math.max(0, nodes.length - 1);
 			const tick = () => {
-				const k = easeFn(clamp((now() - t0) / animationDuration, 0, 1));
+				const elapsed = now() - t0;
 				arcSel.attr('d', function (d) {
 					const a = this.__a;
+					const k = easeFn(clamp((elapsed - a.delay) / animationDuration, 0, 1));
 					const interp = Object.assign(Object.create(Object.getPrototypeOf(d)), d, { x0: a.x0, x1: a.x0 + (a.x1 - a.x0) * k });
 					return arcGen(interp);
 				});
-				if (k < 1) requestAnimationFrame(tick);
+				if (elapsed < animationDuration + maxDelay) requestAnimationFrame(tick);
 				else arcSel.attr('d', (d) => arcGen(d));
 			};
 			requestAnimationFrame(tick);
@@ -703,19 +722,84 @@ export function drawChart(container, props, dispatch) {
 			});
 		}
 
+		// Place each item using the pre-computed wrapping layout (legendLayout.rel
+		// holds a {dx, dy} offset per item — down-then-across for a right legend,
+		// across-then-down for top/bottom).
 		if (legendPosition === 'right') {
-			const totalH = legendSlices.length * legendRowH;
-			let yy = margin.top + Math.max(0, (innerH - totalH) / 2);
-			items.attr('transform', () => { const tr = `translate(${width - legendW + 8},${yy + legendFontSize})`; yy += legendRowH; return tr; });
+			const originX = width - legendLayout.legendW + 8;
+			const originY = margin.top
+				+ Math.max(0, (innerH - legendLayout.blockH) / 2)
+				+ legendFontSize;
+			items.attr('transform', (s, i) => {
+				const p = legendLayout.rel[i];
+				return `translate(${originX + p.dx},${originY + p.dy})`;
+			});
 		} else {
-			const widths = legendSlices.map((s) => legendItemW(s.label));
-			const totalW = widths.reduce((a, b) => a + b, 0);
-			let xx = Math.max(8, width / 2 - totalW / 2);
-			const yPos = legendPosition === 'top'
+			const originX = Math.max(8, width / 2 - legendLayout.blockW / 2);
+			const baseY = legendPosition === 'top'
 				? (chartTitle ? titleFontSize + 14 : 0) + legendFontSize + 6
-				: height - 8;
-			items.attr('transform', (s, i) => { const tr = `translate(${xx},${yPos})`; xx += widths[i]; return tr; });
+				: height - legendLayout.blockH - 5 + legendFontSize;
+			items.attr('transform', (s, i) => {
+				const p = legendLayout.rel[i];
+				return `translate(${originX + p.dx},${baseY + p.dy})`;
+			});
 		}
+	}
+
+	// =====================================================================
+	// helper: compute a WRAPPING legend layout so a long category list stays
+	// inside the container — multiple columns when the legend is docked right
+	// (wrap down, then start a new column), multiple rows when docked top/bottom
+	// (wrap across, then start a new row). Returns the block size plus a per-item
+	// {dx, dy} offset array; drawLegend() turns those into absolute transforms.
+	// =====================================================================
+	function computeLegendLayout(labels) {
+		const rowH = legendRowH;
+		const n = labels.length;
+		if (legendPosition === 'right') {
+			const availH = Math.max(rowH, height - margin.top - 8);
+			let rowsPerCol = Math.max(1, Math.floor(availH / rowH));
+			let cols = Math.max(1, Math.ceil(n / rowsPerCol));
+			// keep the legend from swallowing more than ~60% of the width; if it
+			// would, cap columns and let the extra rows spill instead.
+			const maxCols = Math.max(1, Math.floor((width * 0.6) / 80));
+			if (cols > maxCols) {
+				cols = maxCols;
+				rowsPerCol = Math.max(1, Math.ceil(n / cols));
+			}
+			const colWidths = [];
+			for (let c = 0; c < cols; c++) {
+				let w = 0;
+				for (let r = 0; r < rowsPerCol; r++) {
+					const idx = c * rowsPerCol + r;
+					if (idx < n) w = Math.max(w, legendItemW(labels[idx]));
+				}
+				colWidths.push(Math.min(220, w + 8));
+			}
+			const colX = [];
+			let acc = 0;
+			colWidths.forEach((w) => { colX.push(acc); acc += w; });
+			const rel = labels.map((_, i) => ({
+				dx: colX[Math.floor(i / rowsPerCol)],
+				dy: (i % rowsPerCol) * rowH
+			}));
+			return { legendW: acc + 8, legendH: 0, blockW: acc, blockH: Math.min(rowsPerCol, n) * rowH, rel };
+		}
+		// top / bottom: greedily wrap items into rows within the available width
+		const availW = Math.max(80, width - 16);
+		const rel = [];
+		let x = 0;
+		let row = 0;
+		let maxRowW = 0;
+		labels.forEach((label) => {
+			const w = legendItemW(label);
+			if (x > 0 && x + w > availW) { row += 1; x = 0; }
+			rel.push({ dx: x, dy: row * rowH });
+			x += w;
+			if (x > maxRowW) maxRowW = x;
+		});
+		const rows = row + 1;
+		return { legendW: 0, legendH: rows * rowH + 10, blockW: maxRowW, blockH: rows * rowH, rel };
 	}
 
 	// =====================================================================

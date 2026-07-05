@@ -2,7 +2,7 @@
  * D3SliceData — Script Include (global, accessible from all application scopes)
  * ---------------------------------------------------------------------------
  * Reusable transform that turns platform data into the JSON shapes expected by
- * the x-1295779-pie-chart-uic component's "Data · Chart data" property.
+ * the x-2114311-pie-chart-uic component's "Data · Chart data" property.
  *
  * This chart's data contract is DIFFERENT from the line/column chart family
  * (which use a `series` array of { name, color, data:[{label,value}] }). A
@@ -26,7 +26,6 @@
  */
 var D3SliceData = Class.create();
 D3SliceData.prototype = {
-
 	initialize: function () {},
 
 	/**
@@ -45,10 +44,11 @@ D3SliceData.prototype = {
 		if (!table || !categoryField) {
 			return [];
 		}
-		var metric = (this._str(cfg.metric) || 'count').toLowerCase();
+		var metric = (this._str(cfg.metric) || "count").toLowerCase();
 		var valueField = this._str(cfg.valueField);
-		var useDisplay = cfg.useDisplayValue !== false && cfg.useDisplayValue !== 'false';
-		if (metric !== 'count' && !valueField) {
+		var useDisplay =
+			cfg.useDisplayValue !== false && cfg.useDisplayValue !== "false";
+		if (metric !== "count" && !valueField) {
 			return []; // sum/avg/min/max need a numeric field
 		}
 
@@ -57,8 +57,8 @@ D3SliceData.prototype = {
 			ga.addEncodedQuery(cfg.filter);
 		}
 		ga.groupBy(categoryField);
-		if (metric === 'count') {
-			ga.addAggregate('COUNT');
+		if (metric === "count") {
+			ga.addAggregate("COUNT");
 		} else {
 			ga.addAggregate(metric.toUpperCase(), valueField);
 		}
@@ -67,16 +67,18 @@ D3SliceData.prototype = {
 
 		var rows = [];
 		while (ga.next()) {
-			var catLabel = useDisplay ? ga.getDisplayValue(categoryField) : ga.getValue(categoryField);
+			var catLabel = useDisplay
+				? ga.getDisplayValue(categoryField)
+				: ga.getValue(categoryField);
 			var value;
-			if (metric === 'count') {
-				value = parseInt(ga.getAggregate('COUNT'), 10);
+			if (metric === "count") {
+				value = parseInt(ga.getAggregate("COUNT"), 10);
 			} else {
 				value = parseFloat(ga.getAggregate(metric.toUpperCase(), valueField));
 			}
 			rows.push({
 				label: this._blank(catLabel),
-				value: isNaN(value) ? 0 : value
+				value: isNaN(value) ? 0 : value,
 			});
 		}
 		return this._buildSlices(rows, cfg, null);
@@ -99,13 +101,14 @@ D3SliceData.prototype = {
 		var groupField = this._str(cfg.groupField);
 		var categoryField = this._str(cfg.categoryField);
 		if (!table || !groupField || !categoryField) {
-			return { name: this._str(cfg.rootName) || 'root', children: [] };
+			return { name: this._str(cfg.rootName) || "root", children: [] };
 		}
-		var metric = (this._str(cfg.metric) || 'count').toLowerCase();
+		var metric = (this._str(cfg.metric) || "count").toLowerCase();
 		var valueField = this._str(cfg.valueField);
-		var useDisplay = cfg.useDisplayValue !== false && cfg.useDisplayValue !== 'false';
-		if (metric !== 'count' && !valueField) {
-			return { name: this._str(cfg.rootName) || 'root', children: [] };
+		var useDisplay =
+			cfg.useDisplayValue !== false && cfg.useDisplayValue !== "false";
+		if (metric !== "count" && !valueField) {
+			return { name: this._str(cfg.rootName) || "root", children: [] };
 		}
 
 		var ga = new GlideAggregate(table);
@@ -114,8 +117,8 @@ D3SliceData.prototype = {
 		}
 		ga.groupBy(groupField);
 		ga.groupBy(categoryField);
-		if (metric === 'count') {
-			ga.addAggregate('COUNT');
+		if (metric === "count") {
+			ga.addAggregate("COUNT");
 		} else {
 			ga.addAggregate(metric.toUpperCase(), valueField);
 		}
@@ -127,15 +130,23 @@ D3SliceData.prototype = {
 		var groupSeen = {};
 		var groupChildren = {};
 		while (ga.next()) {
-			var gLabel = this._blank(useDisplay ? ga.getDisplayValue(groupField) : ga.getValue(groupField));
-			var cLabel = this._blank(useDisplay ? ga.getDisplayValue(categoryField) : ga.getValue(categoryField));
+			var gLabel = this._blank(
+				useDisplay ? ga.getDisplayValue(groupField) : ga.getValue(groupField),
+			);
+			var cLabel = this._blank(
+				useDisplay
+					? ga.getDisplayValue(categoryField)
+					: ga.getValue(categoryField),
+			);
 			var v;
-			if (metric === 'count') {
-				v = parseInt(ga.getAggregate('COUNT'), 10);
+			if (metric === "count") {
+				v = parseInt(ga.getAggregate("COUNT"), 10);
 			} else {
 				v = parseFloat(ga.getAggregate(metric.toUpperCase(), valueField));
 			}
-			if (isNaN(v)) { v = 0; }
+			if (isNaN(v)) {
+				v = 0;
+			}
 			if (!groupSeen[gLabel]) {
 				groupSeen[gLabel] = true;
 				groupOrder.push(gLabel);
@@ -150,10 +161,12 @@ D3SliceData.prototype = {
 			var name = groupOrder[i];
 			var node = { name: String(name), children: groupChildren[name] };
 			var col = this._colorFor(parsedColors, name, i);
-			if (col) { node.color = col; }
+			if (col) {
+				node.color = col;
+			}
 			children.push(node);
 		}
-		return { name: this._str(cfg.rootName) || 'All', children: children };
+		return { name: this._str(cfg.rootName) || "All", children: children };
 	},
 
 	/**
@@ -175,10 +188,14 @@ D3SliceData.prototype = {
 			var value = parseFloat(this._readField(r, valueField));
 			collected.push({
 				label: this._blank(catLabel),
-				value: isNaN(value) ? 0 : value
+				value: isNaN(value) ? 0 : value,
 			});
 		}
-		return this._buildSlices(collected, cfg, (this._str(cfg.metric) || 'sum').toLowerCase());
+		return this._buildSlices(
+			collected,
+			cfg,
+			(this._str(cfg.metric) || "sum").toLowerCase(),
+		);
 	},
 
 	// ----- internals -------------------------------------------------------
@@ -204,15 +221,21 @@ D3SliceData.prototype = {
 				totals[label] = row.value;
 				counts[label] = 1;
 			} else {
-				var m = dupMetric || 'sum';
-				if (m === 'min') { totals[label] = Math.min(totals[label], row.value); }
-				else if (m === 'max') { totals[label] = Math.max(totals[label], row.value); }
-				else { totals[label] += row.value; }
+				var m = dupMetric || "sum";
+				if (m === "min") {
+					totals[label] = Math.min(totals[label], row.value);
+				} else if (m === "max") {
+					totals[label] = Math.max(totals[label], row.value);
+				} else {
+					totals[label] += row.value;
+				}
 				counts[label]++;
 			}
 		}
-		if (dupMetric === 'avg') {
-			for (var a in totals) { totals[a] = totals[a] / counts[a]; }
+		if (dupMetric === "avg") {
+			for (var a in totals) {
+				totals[a] = totals[a] / counts[a];
+			}
 		}
 
 		this._sortCategories(order, totals, cfg);
@@ -225,8 +248,12 @@ D3SliceData.prototype = {
 		// small-slice grouping into "Other"
 		var minPct = parseFloat(cfg.minSlicePercent);
 		var grandTotal = 0;
-		for (var t = 0; t < order.length; t++) { grandTotal += totals[order[t]]; }
-		if (grandTotal <= 0) { grandTotal = 1; }
+		for (var t = 0; t < order.length; t++) {
+			grandTotal += totals[order[t]];
+		}
+		if (grandTotal <= 0) {
+			grandTotal = 1;
+		}
 
 		var parsedColors = this._parseColors(cfg.colors);
 		var out = [];
@@ -241,95 +268,129 @@ D3SliceData.prototype = {
 			}
 			var slice = { label: String(lbl), value: val };
 			var color = this._colorFor(parsedColors, lbl, colorIdx);
-			if (color) { slice.color = color; }
+			if (color) {
+				slice.color = color;
+			}
 			out.push(slice);
 			colorIdx++;
 		}
 		if (other > 0) {
-			out.push({ label: 'Other', value: other });
+			out.push({ label: "Other", value: other });
 		}
 		return out;
 	},
 
 	_sortCategories: function (categories, totals, cfg) {
-		var sort = (this._str(cfg.sort) || '').toLowerCase();
-		if (!sort || sort === 'none') { return; }
-		var byValue = sort.indexOf('value') > -1;
-		var desc = sort.indexOf('desc') > -1;
-		if (byValue) {
-			categories.sort(function (a, b) { return totals[a] - totals[b]; });
-		} else {
-			categories.sort(function (a, b) { return a < b ? -1 : (a > b ? 1 : 0); });
+		var sort = (this._str(cfg.sort) || "").toLowerCase();
+		if (!sort || sort === "none") {
+			return;
 		}
-		if (desc) { categories.reverse(); }
+		var byValue = sort.indexOf("value") > -1;
+		var desc = sort.indexOf("desc") > -1;
+		if (byValue) {
+			categories.sort(function (a, b) {
+				return totals[a] - totals[b];
+			});
+		} else {
+			categories.sort(function (a, b) {
+				return a < b ? -1 : a > b ? 1 : 0;
+			});
+		}
+		if (desc) {
+			categories.reverse();
+		}
 	},
 
 	_topCategories: function (categories, totals, n) {
 		var ranked = categories.slice();
-		ranked.sort(function (a, b) { return totals[b] - totals[a]; });
+		ranked.sort(function (a, b) {
+			return totals[b] - totals[a];
+		});
 		var keep = {};
-		for (var i = 0; i < n && i < ranked.length; i++) { keep[ranked[i]] = true; }
+		for (var i = 0; i < n && i < ranked.length; i++) {
+			keep[ranked[i]] = true;
+		}
 		var result = [];
 		for (var j = 0; j < categories.length; j++) {
-			if (keep[categories[j]]) { result.push(categories[j]); }
+			if (keep[categories[j]]) {
+				result.push(categories[j]);
+			}
 		}
 		return result;
 	},
 
 	_parseColors: function (colors) {
-		if (!colors) { return null; }
-		if (typeof colors === 'string') {
-			var s = colors.replace(/^\s+|\s+$/g, '');
-			if (!s) { return null; }
+		if (!colors) {
+			return null;
+		}
+		if (typeof colors === "string") {
+			var s = colors.replace(/^\s+|\s+$/g, "");
+			if (!s) {
+				return null;
+			}
 			try {
 				colors = JSON.parse(s);
 			} catch (e) {
-				colors = s.split(',');
+				colors = s.split(",");
 				for (var i = 0; i < colors.length; i++) {
-					colors[i] = colors[i].replace(/^\s+|\s+$/g, '');
+					colors[i] = colors[i].replace(/^\s+|\s+$/g, "");
 				}
 			}
 		}
-		if (Object.prototype.toString.call(colors) === '[object Array]') {
-			return { type: 'array', value: colors };
+		if (Object.prototype.toString.call(colors) === "[object Array]") {
+			return { type: "array", value: colors };
 		}
-		if (typeof colors === 'object') {
-			return { type: 'map', value: colors };
+		if (typeof colors === "object") {
+			return { type: "map", value: colors };
 		}
 		return null;
 	},
 
 	_colorFor: function (parsed, label, index) {
-		if (!parsed) { return null; }
-		if (parsed.type === 'array') {
-			if (!parsed.value.length) { return null; }
+		if (!parsed) {
+			return null;
+		}
+		if (parsed.type === "array") {
+			if (!parsed.value.length) {
+				return null;
+			}
 			return parsed.value[index % parsed.value.length];
 		}
-		if (parsed.type === 'map') {
+		if (parsed.type === "map") {
 			return parsed.value[label] || null;
 		}
 		return null;
 	},
 
 	_readField: function (obj, field) {
-		if (!field) { return ''; }
-		var v = obj[field];
-		if (v && typeof v === 'object') {
-			if (typeof v.getDisplayValue === 'function') { return v.getDisplayValue(); }
-			if (v.displayValue !== undefined) { return v.displayValue; }
-			if (v.value !== undefined) { return v.value; }
+		if (!field) {
+			return "";
 		}
-		return (v === undefined || v === null) ? '' : v;
+		var v = obj[field];
+		if (v && typeof v === "object") {
+			if (typeof v.getDisplayValue === "function") {
+				return v.getDisplayValue();
+			}
+			if (v.displayValue !== undefined) {
+				return v.displayValue;
+			}
+			if (v.value !== undefined) {
+				return v.value;
+			}
+		}
+		return v === undefined || v === null ? "" : v;
 	},
 
 	_str: function (v) {
-		return (v === undefined || v === null) ? '' : ('' + v).replace(/^\s+|\s+$/g, '');
+		return v === undefined || v === null
+			? ""
+			: ("" + v).replace(/^\s+|\s+$/g, "");
 	},
 
 	_blank: function (v) {
-		var s = (v === undefined || v === null) ? '' : ('' + v);
-		return s === '' ? '(empty)' : s;
+		var s = v === undefined || v === null ? "" : "" + v;
+		return s === "" ? "(empty)" : s;
 	},
 
-	type: 'D3SliceData'
+	type: "D3SliceData",
 };

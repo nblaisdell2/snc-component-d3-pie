@@ -7,11 +7,11 @@ component renders three related shapes (selected via the **Chart type** property
 donut (pie with a hole), or a multi-ring sunburst. It emits events you can hook (click the
 chart, click/hover a slice to drill in).
 
-- **Component tag:** `x-1295779-pie-chart-uic`
-- **Scope:** `x_1295779_pie_0`
+- **Component tag:** `x-2114311-pie-chart-uic`
+- **Scope:** `x_2114311_pie_0`
 - **Renderer:** Seismic (`@servicenow/ui-renderer-snabbdom`) + D3 v7
 
-> **Member of the D3 chart family** (shares the `x_1295779` vendor prefix with the line/column
+> **Member of the D3 chart family** (shares the `x_2114311` vendor prefix with the line/column
 > charts). It does **not** share their `series` data contract — see
 > [Data shape — how it differs from the line/column chart](#data-shape--how-it-differs-from-the-linecolumn-chart).
 
@@ -20,7 +20,7 @@ chart, click/hover a slice to drill in).
 ## Project layout
 
 ```
-src/x-1295779-pie-chart-uic/
+src/x-2114311-pie-chart-uic/
 ├── index.js        # createCustomElement: properties, view (stable container), lifecycle handlers
 ├── chart.js        # drawChart(container, props, dispatch) — the D3 rendering (pie/donut/sunburst)
 ├── sampleData.js   # SAMPLE_SLICES (flat) + SAMPLE_HIERARCHY (tree) fallbacks so it renders on drop
@@ -64,7 +64,7 @@ snc ui-component deploy
 ```
 
 After deploying, open **UI Builder → add component → "D3 Pie Chart"** (category
-*Primitives*). Bind `data` to a data resource (or leave it empty to show sample data), pick
+_Primitives_). Bind `data` to a data resource (or leave it empty to show sample data), pick
 **Data · Chart type** (pie/donut/sunburst), tune the look-and-feel, and wire the events under
 the component's **Events** section.
 
@@ -78,10 +78,22 @@ each carrying its own `data` array of `{ label, value }` points:
 ```jsonc
 // LINE / COLUMN chart `series` property (NOT used by this pie component)
 [
-  { "name": "Submitted", "color": "#2E93fA",
-    "data": [ { "label": "Jan", "value": 44 }, { "label": "Feb", "value": 55 } ] },
-  { "name": "Resolved",  "color": "#66DA26",
-    "data": [ { "label": "Jan", "value": 35 }, { "label": "Feb", "value": 41 } ] }
+  {
+    "name": "Submitted",
+    "color": "#2E93fA",
+    "data": [
+      { "label": "Jan", "value": 44 },
+      { "label": "Feb", "value": 55 },
+    ],
+  },
+  {
+    "name": "Resolved",
+    "color": "#66DA26",
+    "data": [
+      { "label": "Jan", "value": 35 },
+      { "label": "Feb", "value": 41 },
+    ],
+  },
 ]
 ```
 
@@ -92,9 +104,9 @@ This **pie / donut / sunburst** component instead uses a single `data` property 
 
 ```jsonc
 [
-  { "label": "Open",        "value": 42, "color": "#2E93fA" },
+  { "label": "Open", "value": 42, "color": "#2E93fA" },
   { "label": "In Progress", "value": 27, "color": "#66DA26" },
-  { "label": "Closed",      "value": 73, "color": "#E91E63" }
+  { "label": "Closed", "value": 73, "color": "#E91E63" },
 ]
 ```
 
@@ -105,16 +117,22 @@ sum their children:
 {
   "name": "All Tickets",
   "children": [
-    { "name": "Hardware", "children": [
-      { "name": "Laptop", "value": 24 },
-      { "name": "Desktop", "value": 13 }
-    ] },
-    { "name": "Network", "children": [
-      { "name": "VPN", "value": 19 },
-      { "name": "Wi-Fi", "value": 22 }
-    ] },
-    { "name": "Access", "value": 8 }
-  ]
+    {
+      "name": "Hardware",
+      "children": [
+        { "name": "Laptop", "value": 24 },
+        { "name": "Desktop", "value": 13 },
+      ],
+    },
+    {
+      "name": "Network",
+      "children": [
+        { "name": "VPN", "value": 19 },
+        { "name": "Wi-Fi", "value": 22 },
+      ],
+    },
+    { "name": "Access", "value": 8 },
+  ],
 }
 ```
 
@@ -123,10 +141,10 @@ sum their children:
 
 **Cross-shape behavior:**
 
-| Chart type | Flat array input | Hierarchy input |
-|---|---|---|
+| Chart type  | Flat array input    | Hierarchy input                                                         |
+| ----------- | ------------------- | ----------------------------------------------------------------------- |
 | Pie / Donut | one slice per entry | top-level children become the slices (each summed over its descendants) |
-| Sunburst | a single ring | full multi-ring nesting |
+| Sunburst    | a single ring       | full multi-ring nesting                                                 |
 
 ### Why the difference
 
@@ -144,7 +162,7 @@ slices or a tree.
 ## Feeding data from the platform (Data Transform)
 
 You rarely want to hand-write `data`. The recommended pattern turns real table data into the
-slice/hierarchy JSON **on the server** and binds it straight to *Data · Chart data*. All
+slice/hierarchy JSON **on the server** and binds it straight to _Data · Chart data_. All
 transform logic lives in a reusable **Script Include** (`server/D3SliceData.js`); a
 **Transform data resource** calls it and exposes its output to UI Builder.
 
@@ -158,18 +176,18 @@ Table ──GlideAggregate──▶ D3SliceData (Script Include) ──slices/tr
 Server-side source files live in **`server/`** (full setup, including the **required execute
 ACL**, is in `server/README.md`):
 
-| File | What it is |
-|---|---|
-| `server/D3SliceData.js` | Script Include — `fromAggregate()`, `fromHierarchy()`, `fromRows()` |
-| `server/d3-pie-chart-data.transform.js` | FLAT-slices data resource script |
-| `server/d3-pie-chart-data.properties.json` | FLAT-slices data resource inputs |
-| `server/d3-pie-chart-data-tree.transform.js` | HIERARCHY data resource script (sunburst) |
-| `server/d3-pie-chart-data-tree.properties.json` | HIERARCHY data resource inputs |
-| `server/sanity-test.background.js` | Verify the output shapes in Scripts - Background |
+| File                                            | What it is                                                          |
+| ----------------------------------------------- | ------------------------------------------------------------------- |
+| `server/D3SliceData.js`                         | Script Include — `fromAggregate()`, `fromHierarchy()`, `fromRows()` |
+| `server/d3-pie-chart-data.transform.js`         | FLAT-slices data resource script                                    |
+| `server/d3-pie-chart-data.properties.json`      | FLAT-slices data resource inputs                                    |
+| `server/d3-pie-chart-data-tree.transform.js`    | HIERARCHY data resource script (sunburst)                           |
+| `server/d3-pie-chart-data-tree.properties.json` | HIERARCHY data resource inputs                                      |
+| `server/sanity-test.background.js`              | Verify the output shapes in Scripts - Background                    |
 
-- **Pie/donut:** bind *Data · Chart data* → `@data.d3_pie_chart_data.output` (from
+- **Pie/donut:** bind _Data · Chart data_ → `@data.d3_pie_chart_data.output` (from
   `fromAggregate`), set **Chart type** to Pie/Donut.
-- **Sunburst:** bind *Data · Chart data* → `@data.d3_pie_chart_data_hierarchy.output` (from
+- **Sunburst:** bind _Data · Chart data_ → `@data.d3_pie_chart_data_hierarchy.output` (from
   `fromHierarchy`, a two-level grouping), set **Chart type** to Sunburst.
 
 > **The execute ACL is required** (Type `ux_data_broker`, Operation `execute`, Name = the
@@ -180,11 +198,11 @@ ACL**, is in `server/README.md`):
 
 ## Chart type behavior
 
-| `chartType` | Renders | Notes |
-|---|---|---|
-| `pie` | full arcs from the center | set `innerRadius` to 0 (default) |
-| `donut` | pie with a hole | set `innerRadius` 0–0.9 (e.g. 0.5); add a `centerLabel` (supports `{total}`) |
-| `sunburst` | nested rings | uses `d3.partition` + `arc`; flat data → single ring; cap rings with `sunburstDepth` |
+| `chartType` | Renders                   | Notes                                                                                |
+| ----------- | ------------------------- | ------------------------------------------------------------------------------------ |
+| `pie`       | full arcs from the center | set `innerRadius` to 0 (default)                                                     |
+| `donut`     | pie with a hole           | set `innerRadius` 0–0.9 (e.g. 0.5); add a `centerLabel` (supports `{total}`)         |
+| `sunburst`  | nested rings              | uses `d3.partition` + `arc`; flat data → single ring; cap rings with `sunburstDepth` |
 
 `startAngle` / `endAngle` (degrees) carve a partial arc — e.g. a donut with `startAngle -90`
 / `endAngle 90` draws a **half-donut gauge**. `padAngle` puts a gap between slices,
@@ -203,101 +221,101 @@ native Data Visualization layout.
 
 ### Data
 
-| Property | `name` | Default | Description |
-|---|---|---|---|
-| Chart data | `data` | built-in sample | Flat slice array `[ {label,value,color?} ]` OR hierarchy `{ name, children:[…] }`. Auto-detected. |
-| Chart type | `chartType` | `Pie` | **Pie**, **Donut**, or **Sunburst**. |
+| Property   | `name`      | Default         | Description                                                                                       |
+| ---------- | ----------- | --------------- | ------------------------------------------------------------------------------------------------- |
+| Chart data | `data`      | built-in sample | Flat slice array `[ {label,value,color?} ]` OR hierarchy `{ name, children:[…] }`. Auto-detected. |
+| Chart type | `chartType` | `Pie`           | **Pie**, **Donut**, or **Sunburst**.                                                              |
 
 ### Header & border
 
-| Property | `name` | Default |
-|---|---|---|
-| Title | `chartTitle` | `Tickets by Status` |
-| Title font size | `titleFontSize` | `18` |
-| Title color | `titleColor` | `#374151` |
-| Width | `componentWidth` | `50%` |
-| Padding | `componentPadding` | `12px` |
-| Background color | `backgroundColor` | `transparent` |
-| Border color | `borderColor` | blank |
-| Border width | `borderWidth` | `0` |
-| Border radius | `borderRadius` | `0` |
+| Property         | `name`             | Default             |
+| ---------------- | ------------------ | ------------------- |
+| Title            | `chartTitle`       | `Tickets by Status` |
+| Title font size  | `titleFontSize`    | `18`                |
+| Title color      | `titleColor`       | `#374151`           |
+| Width            | `componentWidth`   | `50%`               |
+| Padding          | `componentPadding` | `12px`              |
+| Background color | `backgroundColor`  | `transparent`       |
+| Border color     | `borderColor`      | blank               |
+| Border width     | `borderWidth`      | `0`                 |
+| Border radius    | `borderRadius`     | `0`                 |
 
 ### Display
 
-| Property | `name` | Default | Description |
-|---|---|---|---|
-| Chart height (px) | `chartHeight` | `360` | Height of the chart in pixels. |
-| Animate | `animate` | `true` | Sweep slices in on first render / data change. |
-| Animation duration (ms) | `animationDuration` | `800` | |
-| Animation easing | `animationEasing` | `Cubic out` | Linear, Cubic out, Cubic in-out, Quad out, Exp out, Back out, Bounce out, Elastic out. |
-| Base font family | `fontFamily` | blank | Inherit from the page when blank. |
-| Drop shadow | `dropShadow` | `false` | Soft drop shadow on the slices. |
-| Shadow color / blur | `shadowColor` / `shadowBlur` | `rgba(0,0,0,0.25)` / `4` | When drop shadow on. |
-| Hover highlight | `hoverHighlight` | `true` | Pie/donut: pop the slice out; sunburst: brighten the arc. |
-| Dim others on hover | `hoverDimOthers` | `false` | Fade the other slices while hovering one. |
+| Property                | `name`                       | Default                  | Description                                                                            |
+| ----------------------- | ---------------------------- | ------------------------ | -------------------------------------------------------------------------------------- |
+| Chart height (px)       | `chartHeight`                | `360`                    | Height of the chart in pixels.                                                         |
+| Animate                 | `animate`                    | `true`                   | Sweep slices in on first render / data change.                                         |
+| Animation duration (ms) | `animationDuration`          | `800`                    |                                                                                        |
+| Animation easing        | `animationEasing`            | `Cubic out`              | Linear, Cubic out, Cubic in-out, Quad out, Exp out, Back out, Bounce out, Elastic out. |
+| Base font family        | `fontFamily`                 | blank                    | Inherit from the page when blank.                                                      |
+| Drop shadow             | `dropShadow`                 | `false`                  | Soft drop shadow on the slices.                                                        |
+| Shadow color / blur     | `shadowColor` / `shadowBlur` | `rgba(0,0,0,0.25)` / `4` | When drop shadow on.                                                                   |
+| Hover highlight         | `hoverHighlight`             | `true`                   | Pie/donut: pop the slice out; sunburst: brighten the arc.                              |
+| Dim others on hover     | `hoverDimOthers`             | `false`                  | Fade the other slices while hovering one.                                              |
 
 ### Slices
 
-| Property | `name` | Default | Description |
-|---|---|---|---|
-| Inner radius (donut hole) | `innerRadius` | `0` | Fraction 0–0.9 removed from the center (0 = pie). |
-| Pad angle (gap) | `padAngle` | `0.005` | Angular gap between slices, in radians. |
-| Corner radius | `cornerRadius` | `0` | Round slice corners, in pixels. |
-| Start angle (degrees) | `startAngle` | `0` | First slice's leading edge (0 = 12 o'clock). |
-| End angle (degrees) | `endAngle` | `360` | Where the last slice ends (360 = full circle; e.g. 0/180 = half donut). |
-| Sort | `sortSlices` | `None` | None / Value high→low / Value low→high / Label. |
-| Outer padding (px) | `slicePadding` | `0` | Shrink each slice's outer radius to separate slices. |
-| Group small slices below (%) | `minSlicePercent` | `0` | Combine slices below this percent into "Other" (pie/donut). 0 = off. |
-| Sunburst rings (max depth) | `sunburstDepth` | `0` | Max rings to draw (sunburst). 0 = all. |
+| Property                     | `name`            | Default | Description                                                             |
+| ---------------------------- | ----------------- | ------- | ----------------------------------------------------------------------- |
+| Inner radius (donut hole)    | `innerRadius`     | `0`     | Fraction 0–0.9 removed from the center (0 = pie).                       |
+| Pad angle (gap)              | `padAngle`        | `0.005` | Angular gap between slices, in radians.                                 |
+| Corner radius                | `cornerRadius`    | `0`     | Round slice corners, in pixels.                                         |
+| Start angle (degrees)        | `startAngle`      | `0`     | First slice's leading edge (0 = 12 o'clock).                            |
+| End angle (degrees)          | `endAngle`        | `360`   | Where the last slice ends (360 = full circle; e.g. 0/180 = half donut). |
+| Sort                         | `sortSlices`      | `None`  | None / Value high→low / Value low→high / Label.                         |
+| Outer padding (px)           | `slicePadding`    | `0`     | Shrink each slice's outer radius to separate slices.                    |
+| Group small slices below (%) | `minSlicePercent` | `0`     | Combine slices below this percent into "Other" (pie/donut). 0 = off.    |
+| Sunburst rings (max depth)   | `sunburstDepth`   | `0`     | Max rings to draw (sunburst). 0 = all.                                  |
 
 ### Colors
 
-| Property | `name` | Default | Description |
-|---|---|---|---|
-| Use per-slice colors | `useSeriesColors` | `true` | Use each slice's own `color` when present. |
-| Color scheme | `colorScheme` | `Custom` | A built-in D3 scheme (Category10, Tableau10, Set2, Set3, Paired, Dark2, Pastel1, Accent) or Custom. |
-| Color palette | `colorPalette` | 8-color set | JSON array used when *Use per-slice colors* is off and scheme is Custom. |
+| Property             | `name`            | Default     | Description                                                                                         |
+| -------------------- | ----------------- | ----------- | --------------------------------------------------------------------------------------------------- |
+| Use per-slice colors | `useSeriesColors` | `true`      | Use each slice's own `color` when present.                                                          |
+| Color scheme         | `colorScheme`     | `Custom`    | A built-in D3 scheme (Category10, Tableau10, Set2, Set3, Paired, Dark2, Pastel1, Accent) or Custom. |
+| Color palette        | `colorPalette`    | 8-color set | JSON array used when _Use per-slice colors_ is off and scheme is Custom.                            |
 
 ### Labels
 
-| Property | `name` | Default | Description |
-|---|---|---|---|
-| Mode | `labelMode` | `Percent` | None / Inside (value) / Outside (label) / Leader line / Percent. |
-| Value format | `labelFormat` | blank | D3 number format for value labels. |
-| Font size | `labelFontSize` | `12` | |
-| Color | `labelColor` | `#374151` | |
-| Center label (donut) | `centerLabel` | blank | Donut/sunburst center text. `{total}` = formatted sum; `\n` = line break. Needs `innerRadius` > 0. |
-| Center label font size | `centerLabelFontSize` | `22` | |
-| Center label color | `centerLabelColor` | `#374151` | |
+| Property               | `name`                | Default   | Description                                                                                        |
+| ---------------------- | --------------------- | --------- | -------------------------------------------------------------------------------------------------- |
+| Mode                   | `labelMode`           | `Percent` | None / Inside (value) / Outside (label) / Leader line / Percent.                                   |
+| Value format           | `labelFormat`         | blank     | D3 number format for value labels.                                                                 |
+| Font size              | `labelFontSize`       | `12`      |                                                                                                    |
+| Color                  | `labelColor`          | `#374151` |                                                                                                    |
+| Center label (donut)   | `centerLabel`         | blank     | Donut/sunburst center text. `{total}` = formatted sum; `\n` = line break. Needs `innerRadius` > 0. |
+| Center label font size | `centerLabelFontSize` | `22`      |                                                                                                    |
+| Center label color     | `centerLabelColor`    | `#374151` |                                                                                                    |
 
 ### Legend
 
-| Property | `name` | Default | Description |
-|---|---|---|---|
-| Show legend | `showLegend` | `true` | Legend of slice labels (top-level slices). |
-| Position | `legendPosition` | `Right` | Top / Right / Bottom. |
-| Font size | `legendFontSize` | `12` | |
+| Property                   | `name`              | Default | Description                                                         |
+| -------------------------- | ------------------- | ------- | ------------------------------------------------------------------- |
+| Show legend                | `showLegend`        | `true`  | Legend of slice labels (top-level slices).                          |
+| Position                   | `legendPosition`    | `Right` | Top / Right / Bottom.                                               |
+| Font size                  | `legendFontSize`    | `12`    |                                                                     |
 | Clickable to toggle slices | `legendInteractive` | `false` | Click a legend item to hide/show a slice (pie/donut; not sunburst). |
 
 ### Tooltip
 
-| Property | `name` | Default | Description |
-|---|---|---|---|
-| Show tooltip | `showTooltip` | `true` | |
-| Template | `tooltipTemplate` | `<strong>{label}</strong>…` | Tokens: `{label}`, `{value}`, `{formattedValue}`, `{percent}`, `{swatch}`, `{color}`. Interpolated values are HTML-escaped. |
-| Follow cursor | `tooltipFollowCursor` | `true` | |
-| Background / Text color | `tooltipBackground` / `tooltipTextColor` | `rgba(17,24,39,0.92)` / `#ffffff` | |
-| Font size | `tooltipFontSize` | `12` | |
+| Property                | `name`                                   | Default                           | Description                                                                                                                 |
+| ----------------------- | ---------------------------------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Show tooltip            | `showTooltip`                            | `true`                            |                                                                                                                             |
+| Template                | `tooltipTemplate`                        | `<strong>{label}</strong>…`       | Tokens: `{label}`, `{value}`, `{formattedValue}`, `{percent}`, `{swatch}`, `{color}`. Interpolated values are HTML-escaped. |
+| Follow cursor           | `tooltipFollowCursor`                    | `true`                            |                                                                                                                             |
+| Background / Text color | `tooltipBackground` / `tooltipTextColor` | `rgba(17,24,39,0.92)` / `#ffffff` |                                                                                                                             |
+| Font size               | `tooltipFontSize`                        | `12`                              |                                                                                                                             |
 
 ---
 
 ## Events (actions)
 
-| Action | When | Payload |
-|---|---|---|
-| `CHART_CLICKED` | Click the chart background (not a slice) | `sliceCount` |
-| `SLICE_CLICKED` | Click a slice/arc (drill-in) | `label`, `value`, `percent`, `depth`, `color` |
-| `SLICE_HOVERED` | Hover a slice/arc | `label`, `value`, `percent` |
+| Action          | When                                     | Payload                                       |
+| --------------- | ---------------------------------------- | --------------------------------------------- |
+| `CHART_CLICKED` | Click the chart background (not a slice) | `sliceCount`                                  |
+| `SLICE_CLICKED` | Click a slice/arc (drill-in)             | `label`, `value`, `percent`, `depth`, `color` |
+| `SLICE_HOVERED` | Hover a slice/arc                        | `label`, `value`, `percent`                   |
 
 In UI Builder, add an event handler on (for example) `SLICE_CLICKED` to navigate, open a
 record, or set a page parameter using the payload of the clicked slice. For a sunburst,
@@ -310,7 +328,7 @@ record, or set a page parameter using the payload of the clicked slice. For a su
 `chart.js` imports only d3 submodules, so it can be bundled and run headless:
 
 ```bash
-node scripts/verify_chart.mjs --chart src/x-1295779-pie-chart-uic/chart.js
+node scripts/verify_chart.mjs --chart src/x-2114311-pie-chart-uic/chart.js
 ```
 
 It esbuild-bundles `chart.js` with real d3, boots jsdom, and calls
